@@ -1,0 +1,54 @@
+{
+  "users": [
+    {
+      "id": "u_demo",
+      "email": "demo@cicero.app",
+      "name": "Demo User",
+      "password": "$2a$10$RdUU/XXYk0EF.9R3/DIxZ.bcJ8hcZwTTAzkbrdwCPBhuErGuGKid.",
+      "xp": 90,
+      "level": 1,
+      "streak": 1,
+      "badges": [
+        "First Steps"
+      ],
+      "lastProgressDate": "2025-09-01"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "c_2025-09-01",
+      "date": "2025-09-01",
+      "title": "30-Second Elevator Pitch",
+      "description": "Pitch your project in 30 seconds focusing on clarity and impact.",
+      "xp": 10
+    },
+    {
+      "id": "c_2025-08-31",
+      "date": "2025-08-31",
+      "title": "Daily Prompt 2",
+      "description": "Share a 60-second story about a lesson you learned.",
+      "xp": 10
+    },
+    {
+      "id": "c_2025-08-30",
+      "date": "2025-08-30",
+      "title": "Daily Prompt 3",
+      "description": "Share a 60-second story about a lesson you learned.",
+      "xp": 10
+    },
+    {
+      "id": "c_2025-08-29",
+      "date": "2025-08-29",
+      "title": "Daily Prompt 4",
+      "description": "Share a 60-second story about a lesson you learned.",
+      "xp": 10
+    },
+    {
+      "id": "c_2025-08-28",
+      "date": "2025-08-28",
+      "title": "Daily Prompt 5",
+      "description": "Share a 60-second story about a lesson you learned.",
+      "xp": 10
+    }
+  ]
+}

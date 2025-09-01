@@ -1,6 +1,34 @@
 # Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Investor-ready MVP: Cicero — Public Speech Coaching App
+
+Branding
+- Primary: #0096FF
+- Secondary: #FF7C26
+- Background: #F8F9FB
+- Text: #1C1C1C / #6C757D
+- Font: Poppins
+
+Features
+- Email login and lightweight OAuth endpoint
+- Daily challenge with XP and leveling
+- Speech Pal: basic breakout rooms (WebSocket chat)
+- Gamification: XP, level, streak, badges
+- Profile screen
+
+Run locally
+1) Backend
+   - Copy server/.env.example to server/.env and set JWT_SECRET
+   - Install deps and seed
+   - Start server
+
+2) App
+   - Set API URL (optional): EXPO_PUBLIC_API_URL=http://localhost:4000
+   - Install deps and start
+
+Notes
+- Demo credentials: demo@cicero.app / demo1234
+- WebSocket path: /ws
 
 ## Get started
 
