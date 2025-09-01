@@ -1,4 +1,5 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
+import { Cicero } from '@/constants/Colors';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
 
@@ -21,11 +22,11 @@ export function ThemedText({
     <Text
       style={[
         { color },
-        type === 'default' ? styles.default : undefined,
-        type === 'title' ? styles.title : undefined,
-        type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
-        type === 'subtitle' ? styles.subtitle : undefined,
-        type === 'link' ? styles.link : undefined,
+        type === 'default' ? [styles.default, styles.fRegular] : undefined,
+        type === 'title' ? [styles.title, styles.fBold] : undefined,
+        type === 'defaultSemiBold' ? [styles.defaultSemiBold, styles.fBold] : undefined,
+        type === 'subtitle' ? [styles.subtitle, styles.fBold] : undefined,
+        type === 'link' ? [styles.link, styles.fRegular] : undefined,
         style,
       ]}
       {...rest}
@@ -34,6 +35,8 @@ export function ThemedText({
 }
 
 const styles = StyleSheet.create({
+  fRegular: { fontFamily: 'Poppins_400Regular' },
+  fBold: { fontFamily: 'Poppins_700Bold' },
   default: {
     fontSize: 16,
     lineHeight: 24,
@@ -41,20 +44,18 @@ const styles = StyleSheet.create({
   defaultSemiBold: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
     lineHeight: 32,
   },
   subtitle: {
     fontSize: 20,
-    fontWeight: 'bold',
   },
   link: {
     lineHeight: 30,
     fontSize: 16,
-    color: '#0a7ea4',
+    color: Cicero.primary,
   },
 });

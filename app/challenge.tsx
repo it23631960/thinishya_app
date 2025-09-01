@@ -1,8 +1,10 @@
+import BrandButton from '@/components/ui/BrandButton';
+import Card from '@/components/ui/Card';
 import { Cicero } from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import React, { useEffect, useState } from 'react';
-import { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, SafeAreaView, StyleSheet, Text } from 'react-native';
 
 export default function Challenge() {
   const { token, refresh } = useAuth();
@@ -31,13 +33,11 @@ export default function Challenge() {
   return (
     <SafeAreaView style={styles.container}>
       {challenge ? (
-        <View style={styles.card}>
+        <Card style={{ gap: 12 }}>
           <Text style={styles.title}>{challenge.title}</Text>
           <Text style={styles.desc}>{challenge.description}</Text>
-          <TouchableOpacity onPress={complete} disabled={done} style={[styles.button, done && { backgroundColor: '#A8D5FF' }]}>
-            <Text style={styles.buttonText}>{done ? 'Completed' : `Complete (+${challenge.xp} XP)`}</Text>
-          </TouchableOpacity>
-        </View>
+          <BrandButton onPress={complete} disabled={done} title={done ? 'Completed' : `Complete (+${challenge.xp} XP)`} />
+        </Card>
       ) : (
         <Text>No challenge today.</Text>
       )}
@@ -47,9 +47,6 @@ export default function Challenge() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Cicero.background, padding: 24 },
-  card: { backgroundColor: 'white', padding: 20, borderRadius: 16, gap: 12, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8 },
   title: { fontSize: 22, fontWeight: '700', color: Cicero.textPrimary },
   desc: { color: Cicero.textSecondary },
-  button: { backgroundColor: Cicero.primary, borderRadius: 12, padding: 14, marginTop: 8 },
-  buttonText: { color: 'white', textAlign: 'center', fontWeight: '700' },
 });

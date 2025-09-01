@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 export type LoginResponse = { token: string; user: any };
 
-function resolveBaseUrl() {
+export function resolveApiBaseUrl() {
   // 1) Explicit env wins
   const env = process.env.EXPO_PUBLIC_API_URL;
   if (env) return env;
@@ -26,7 +26,7 @@ function resolveBaseUrl() {
   return 'http://localhost:4000';
 }
 
-const BASE_URL = resolveBaseUrl();
+const BASE_URL = resolveApiBaseUrl();
 
 async function request(path: string, options: RequestInit = {}) {
   const res = await fetch(`${BASE_URL}${path}`, {
