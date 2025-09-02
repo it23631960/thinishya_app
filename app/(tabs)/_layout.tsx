@@ -15,13 +15,20 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
 
   const containerWidth = Math.min(windowWidth - 24, 420); // max width for nice center look
   const innerPadding = 8;
-  const tabCount = state.routes.length;
-  const segmentWidth = (containerWidth - innerPadding * 2) / tabCount;
+  // Only include intended tab routes
+  const allowedNames = new Set(['index', 'social', 'learn', 'practice', 'profile']);
+  const visibleRoutes = state.routes.filter((route: any) => allowedNames.has(route.name));
+  const tabCount = visibleRoutes.length;
+  const segmentWidth = (containerWidth - innerPadding * 2) / Math.max(1, tabCount);
 
-  const offsetX = useSharedValue(state.index * segmentWidth);
+  const currentKey = state.routes[state.index]?.key;
+  const initialVisibleIndex = Math.max(0, visibleRoutes.findIndex((r: any) => r.key === currentKey));
+  const offsetX = useSharedValue(initialVisibleIndex * segmentWidth);
   useEffect(() => {
-    offsetX.value = withTiming(state.index * segmentWidth, { duration: 240 });
-  }, [state.index, segmentWidth]);
+    const key = state.routes[state.index]?.key;
+    const idx = Math.max(0, visibleRoutes.findIndex((r: any) => r.key === key));
+    offsetX.value = withTiming(idx * segmentWidth, { duration: 240 });
+  }, [state.index, segmentWidth, visibleRoutes.length]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: offsetX.value }],
@@ -42,9 +49,9 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
           ]}
         />
 
-        {state.routes.map((route: any, index: number) => {
+        {visibleRoutes.map((route: any, index: number) => {
           const { options } = descriptors[route.key];
-          const isFocused = state.index === index;
+          const isFocused = state.routes[state.index]?.key === route.key;
 
           let iconName: keyof typeof MaterialCommunityIcons.glyphMap = 'home';
           if (route.name === 'index') iconName = 'home';
@@ -133,6 +140,15 @@ export default function TabLayout() {
           title: 'Home',
         }}
       />
+
+      {/* Explicitly include Explore but hide it from navigation */}
+      <Tabs.Screen
+        name="explore"
+        options={{
+          href: null,
+        }}
+      />
+
       <Tabs.Screen
         name="social"
         options={{

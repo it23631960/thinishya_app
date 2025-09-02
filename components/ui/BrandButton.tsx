@@ -8,9 +8,11 @@ type Variant = 'primary' | 'secondary' | 'ghost';
 type Props = TouchableOpacityProps & {
   title: string;
   variant?: Variant;
+  icon?: React.ReactNode;
+  iconPosition?: 'left' | 'right';
 };
 
-export default function BrandButton({ title, variant = 'primary', style, disabled, ...rest }: Props) {
+export default function BrandButton({ title, variant = 'primary', style, disabled, icon, iconPosition = 'right', ...rest }: Props) {
   const isGhost = variant === 'ghost';
   const gradientColors = (variant === 'primary'
     ? ['#0096FF', '#37B0FF']
@@ -25,7 +27,11 @@ export default function BrandButton({ title, variant = 'primary', style, disable
     >
       {isGhost ? (
         <View style={[s.btn, s.ghost]}> 
-          <Text style={[s.btnText, { color: Cicero.textPrimary }]}>{title}</Text>
+          <View style={s.content}>
+            {icon && iconPosition === 'left' ? <View style={s.icon}>{icon}</View> : null}
+            <Text style={[s.btnText, { color: Cicero.textPrimary }]}>{title}</Text>
+            {icon && iconPosition === 'right' ? <View style={s.icon}>{icon}</View> : null}
+          </View>
         </View>
       ) : (
         <LinearGradient
@@ -34,7 +40,11 @@ export default function BrandButton({ title, variant = 'primary', style, disable
           end={{ x: 1, y: 1 }}
           style={[s.btn]}
         >
-          <Text style={[s.btnText, { color: 'white' }]}>{title}</Text>
+          <View style={s.content}>
+            {icon && iconPosition === 'left' ? <View style={s.icon}>{icon}</View> : null}
+            <Text style={[s.btnText, { color: 'white' }]}>{title}</Text>
+            {icon && iconPosition === 'right' ? <View style={s.icon}>{icon}</View> : null}
+          </View>
         </LinearGradient>
       )}
     </TouchableOpacity>
@@ -56,6 +66,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  icon: { marginTop: 2 },
   ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#DEE2E6' },
   btnText: { fontWeight: '700', fontSize: 16 },
 });
