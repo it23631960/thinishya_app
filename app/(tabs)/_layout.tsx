@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router';
 import React, { useEffect } from 'react';
-import { Platform, View, StyleSheet, Dimensions } from 'react-native';
+import { Dimensions, StyleSheet, View } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import { Cicero } from '@/constants/Colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
 
 // Custom tab bar component
 function CustomTabBar({ state, descriptors, navigation }: any) {
@@ -46,8 +46,9 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
           const { options } = descriptors[route.key];
           const isFocused = state.index === index;
 
-          let iconName = 'home';
+          let iconName: keyof typeof MaterialCommunityIcons.glyphMap = 'home';
           if (route.name === 'index') iconName = 'home';
+          else if (route.name === 'social') iconName = 'account-group';
           else if (route.name === 'learn') iconName = 'school';
           else if (route.name === 'practice') iconName = 'microphone';
           else if (route.name === 'profile') iconName = 'account';
@@ -83,7 +84,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
 }
 
 // Individual tab item component
-function TabItem({ label, iconName, isFocused }: { label: string, iconName: string, isFocused: boolean }) {
+function TabItem({ label, iconName, isFocused }: { label: string, iconName: keyof typeof MaterialCommunityIcons.glyphMap, isFocused: boolean }) {
   const animatedIconStyle = useAnimatedStyle(() => {
     return {
       transform: [{ scale: withTiming(isFocused ? 1 : 0.95, { duration: 180 }) }],
@@ -126,10 +127,40 @@ export default function TabLayout() {
       }}
       tabBar={props => <CustomTabBar {...props} />}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="learn" options={{ title: 'Learn', href: '/challenge' }} />
-      <Tabs.Screen name="practice" options={{ title: 'Practice', href: '/room' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', href: '/profile' }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+        }}
+      />
+      <Tabs.Screen
+        name="social"
+        options={{
+          title: 'Social',
+          href: '/social',
+        }}
+      />
+      <Tabs.Screen
+        name="learn"
+        options={{
+          title: 'Learn',
+          href: '/challenge',
+        }}
+      />
+      <Tabs.Screen
+        name="practice"
+        options={{
+          title: 'Practice',
+          href: '/room',
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          href: '/profile',
+        }}
+      />
     </Tabs>
   );
 }
