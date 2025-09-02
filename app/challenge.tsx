@@ -6,8 +6,18 @@ import { api } from '@/lib/api';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { 
+  ActivityIndicator, 
+  Alert, 
+  SafeAreaView, 
+  StyleSheet, 
+  Text, 
+  TouchableOpacity, 
+  View,
+  Animated,
+  Easing
+} from 'react-native';
 
 export default function Challenge() {
   const { token, refresh } = useAuth();
@@ -16,6 +26,18 @@ export default function Challenge() {
   const [done, setDone] = useState(false);
   const [timer, setTimer] = useState(60); // 60 seconds for the challenge
   const [timerActive, setTimerActive] = useState(false);
+  
+  // Animation values
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.95)).current;
+  const progressAnim = useRef(new Animated.Value(1)).current;
+  const timerColorAnim = useRef(new Animated.Value(0)).current;
+  
+  // Animated timer color interpolation
+  const timerColor = timerColorAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [Cicero.textPrimary, '#FF9500', '#FF3B30']
+  });
 
   useEffect(() => {
     (async () => {
@@ -27,6 +49,22 @@ export default function Challenge() {
         setLoading(false); 
       }
     })();
+    
+    // Entrance animation
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+        easing: Easing.out(Easing.cubic)
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+        easing: Easing.out(Easing.back(1.5))
+      })
+    ]).start();
   }, [token]);
 
   useEffect(() => {
@@ -37,8 +75,40 @@ export default function Challenge() {
       interval = setInterval(() => {
         setTimer(prevTime => prevTime - 1);
       }, 1000);
+      
+      // Animate progress
+      Animated.timing(progressAnim, {
+        toValue: timer / 60,
+        duration: 1000,
+        useNativeDriver: false,
+        easing: Easing.linear
+      }).start();
+      
+      // Animate timer color based on remaining time
+      Animated.timing(timerColorAnim, {
+        toValue: timer < 10 ? 1 : timer < 30 ? 0.5 : 0,
+        duration: 500,
+        useNativeDriver: false
+      }).start();
+      
     } else if (timer === 0 && timerActive) {
       setTimerActive(false);
+      // Celebration animation for challenge completion
+      Animated.sequence([
+        Animated.timing(scaleAnim, {
+          toValue: 1.05,
+          duration: 200,
+          useNativeDriver: true,
+          easing: Easing.out(Easing.cubic)
+        }),
+        Animated.timing(scaleAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+          easing: Easing.out(Easing.cubic)
+        })
+      ]).start();
+      
       Alert.alert(
         "Time's up!", 
         "You've completed today's speaking challenge.",
@@ -51,6 +121,19 @@ export default function Challenge() {
 
   const startChallenge = () => {
     setTimerActive(true);
+    // Button press animation
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 0.97,
+        duration: 100,
+        useNativeDriver: true
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true
+      })
+    ]).start();
   };
 
   const stopChallenge = () => {
@@ -60,6 +143,8 @@ export default function Challenge() {
   const resetChallenge = () => {
     setTimer(60);
     setTimerActive(false);
+    progressAnim.setValue(1);
+    timerColorAnim.setValue(0);
   };
 
   const complete = async () => {
@@ -69,6 +154,21 @@ export default function Challenge() {
       await refresh();
       setDone(true);
       setTimerActive(false);
+      
+      // Celebration animation
+      Animated.sequence([
+        Animated.timing(scaleAnim, {
+          toValue: 1.05,
+          duration: 200,
+          useNativeDriver: true
+        }),
+        Animated.timing(scaleAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true
+        })
+      ]).start();
+      
       Alert.alert(
         '🎉 Challenge Complete!', 
         `Great job! You earned ${challenge.xp || 10} XP toward your speaking skills.`,
@@ -88,9 +188,22 @@ export default function Challenge() {
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
+        <View style={styles.headerContainer}>
+          <TouchableOpacity 
+            style={styles.backButton} 
+            onPress={() => router.back()}
+            activeOpacity={0.7}
+          >
+            <MaterialCommunityIcons name="arrow-left" size={24} color={Cicero.textPrimary} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Daily Speaking Challenge</Text>
+        </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Cicero.primary} />
-          <Text style={styles.loadingText}>Loading today's challenge...</Text>
+          <View style={styles.loadingIconContainer}>
+            <ActivityIndicator size="large" color={Cicero.primary} />
+          </View>
+          <Text style={styles.loadingTitle}>Loading Challenge</Text>
+          <Text style={styles.loadingText}>Preparing your daily speaking exercise...</Text>
         </View>
       </SafeAreaView>
     );
@@ -102,6 +215,7 @@ export default function Challenge() {
         <TouchableOpacity 
           style={styles.backButton} 
           onPress={() => router.back()}
+          activeOpacity={0.7}
         >
           <MaterialCommunityIcons name="arrow-left" size={24} color={Cicero.textPrimary} />
         </TouchableOpacity>
@@ -109,10 +223,15 @@ export default function Challenge() {
       </View>
 
       {challenge ? (
-        <View style={styles.content}>
+        <Animated.View 
+          style={[
+            styles.content,
+            { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }
+          ]}
+        >
           <Card style={styles.challengeCard}>
             <LinearGradient
-              colors={['rgba(89, 86, 233, 0.1)', 'rgba(89, 86, 233, 0.03)']}
+              colors={['rgba(89, 86, 233, 0.15)', 'rgba(89, 86, 233, 0.05)']}
               style={styles.cardGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -133,38 +252,65 @@ export default function Challenge() {
               <Text style={styles.desc}>{challenge.description}</Text>
               
               <View style={styles.timerCard}>
-                <Text style={styles.timerLabel}>
-                  {timerActive ? "Speaking Time Remaining:" : "Challenge Duration:"}
-                </Text>
-                <Text style={[
-                  styles.timerText,
-                  timer < 10 && timerActive && styles.timerWarning
-                ]}>
-                  {formatTime(timer)}
-                </Text>
-                <View style={styles.timerProgress}>
-                  <View 
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.9)', 'rgba(250,250,255,0.95)']}
+                  style={styles.timerGradient}
+                >
+                  <Text style={styles.timerLabel}>
+                    {timerActive ? "Speaking Time Remaining:" : "Challenge Duration:"}
+                  </Text>
+                  <Animated.Text 
                     style={[
-                      styles.timerProgressFill, 
-                      { width: `${(timer / 60) * 100}%` }
-                    ]} 
-                  />
-                </View>
+                      styles.timerText,
+                      { color: timerActive ? timerColor : Cicero.textPrimary }
+                    ]}
+                  >
+                    {formatTime(timer)}
+                  </Animated.Text>
+                  <View style={styles.timerProgress}>
+                    <Animated.View 
+                      style={[
+                        styles.timerProgressFill, 
+                        { 
+                          width: progressAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: ['0%', '100%']
+                          }),
+                          backgroundColor: timerActive ? 
+                            timerColorAnim.interpolate({
+                              inputRange: [0, 0.5, 1],
+                              outputRange: [Cicero.primary, '#FF9500', '#FF3B30']
+                            }) : Cicero.primary
+                        }
+                      ]} 
+                    />
+                  </View>
+                  
+                  {timerActive && (
+                    <View style={styles.timerStatus}>
+                      <View style={styles.recordingIndicator} />
+                      <Text style={styles.recordingText}>Speaking in progress...</Text>
+                    </View>
+                  )}
+                </LinearGradient>
               </View>
               
               <View style={styles.tipsContainer}>
                 <Text style={styles.tipsTitle}>Speaking Tips:</Text>
-                <View style={styles.tipItem}>
-                  <MaterialCommunityIcons name="check-circle-outline" size={16} color={Cicero.primary} />
-                  <Text style={styles.tipText}>Speak clearly and at a moderate pace</Text>
-                </View>
-                <View style={styles.tipItem}>
-                  <MaterialCommunityIcons name="check-circle-outline" size={16} color={Cicero.primary} />
-                  <Text style={styles.tipText}>Use natural hand gestures if appropriate</Text>
-                </View>
-                <View style={styles.tipItem}>
-                  <MaterialCommunityIcons name="check-circle-outline" size={16} color={Cicero.primary} />
-                  <Text style={styles.tipText}>Practice makes perfect - don't worry about mistakes</Text>
+                <View style={styles.tipsList}>
+                  {[
+                    "Speak clearly and at a moderate pace",
+                    "Use natural hand gestures if appropriate",
+                    "Practice makes perfect - don't worry about mistakes",
+                    "Maintain good posture while speaking"
+                  ].map((tip, index) => (
+                    <View key={index} style={styles.tipItem}>
+                      <View style={styles.tipIconContainer}>
+                        <MaterialCommunityIcons name="check-circle" size={16} color={Cicero.primary} />
+                      </View>
+                      <Text style={styles.tipText}>{tip}</Text>
+                    </View>
+                  ))}
                 </View>
               </View>
             </LinearGradient>
@@ -185,7 +331,7 @@ export default function Challenge() {
                     title="Complete Challenge" 
                     onPress={complete}
                     icon={<MaterialCommunityIcons name="check" size={20} color="white" />}
-                    style={styles.button}
+                    style={[styles.button, styles.primaryButton]}
                   />
                 </View>
               ) : (
@@ -209,10 +355,18 @@ export default function Challenge() {
               )
             ) : (
               <View style={styles.completedContainer}>
-                <View style={styles.completedBadge}>
-                  <MaterialCommunityIcons name="check-circle" size={32} color="#50C878" />
-                  <Text style={styles.completedText}>Challenge Completed!</Text>
-                </View>
+                <LinearGradient
+                  colors={['rgba(80, 200, 120, 0.2)', 'rgba(80, 200, 120, 0.05)']}
+                  style={styles.completedGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <MaterialCommunityIcons name="check-circle" size={36} color="#50C878" />
+                  <View style={styles.completedContent}>
+                    <Text style={styles.completedText}>Challenge Completed!</Text>
+                    <Text style={styles.completedSubtext}>You've earned {challenge.xp || 10} XP today</Text>
+                  </View>
+                </LinearGradient>
                 <BrandButton 
                   title="Back to Home" 
                   onPress={() => router.replace("/")} 
@@ -223,24 +377,38 @@ export default function Challenge() {
               </View>
             )}
           </View>
-        </View>
+        </Animated.View>
       ) : (
-        <View style={styles.emptyContainer}>
-          <View style={styles.emptyIconContainer}>
-            <MaterialCommunityIcons name="calendar-check" size={48} color="#DDD" />
+        <Animated.View 
+          style={[
+            styles.emptyContainer,
+            { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }
+          ]}
+        >
+          <View style={styles.emptyContent}>
+            <LinearGradient
+              colors={['rgba(89, 86, 233, 0.1)', 'rgba(89, 86, 233, 0.03)']}
+              style={styles.emptyGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+            >
+              <View style={styles.emptyIconContainer}>
+                <MaterialCommunityIcons name="calendar-check" size={48} color={Cicero.primary} />
+              </View>
+              <Text style={styles.emptyTitle}>No Challenge Available</Text>
+              <Text style={styles.emptyText}>
+                You've completed all challenges for today. Check back tomorrow for a new speaking exercise!
+              </Text>
+              <BrandButton 
+                title="Back to Home" 
+                onPress={() => router.replace("/")} 
+                variant="secondary"
+                icon={<MaterialCommunityIcons name="home" size={20} color={Cicero.primary} />}
+                style={styles.emptyButton}
+              />
+            </LinearGradient>
           </View>
-          <Text style={styles.emptyTitle}>No Challenge Available</Text>
-          <Text style={styles.emptyText}>
-            You've completed all challenges for today. Check back tomorrow for a new speaking exercise!
-          </Text>
-          <BrandButton 
-            title="Back to Home" 
-            onPress={() => router.replace("/")} 
-            variant="secondary"
-            icon={<MaterialCommunityIcons name="home" size={20} color={Cicero.primary} />}
-            style={styles.emptyButton}
-          />
-        </View>
+        </Animated.View>
       )}
     </SafeAreaView>
   );
@@ -257,14 +425,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.03)',
   },
   backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.03)',
     marginRight: 12,
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: '700',
     color: Cicero.textPrimary,
+    letterSpacing: -0.5,
   },
   content: {
     flex: 1,
@@ -274,138 +451,206 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: 20,
+  },
+  loadingIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(89, 86, 233, 0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  loadingTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Cicero.textPrimary,
+    marginBottom: 8,
+    letterSpacing: -0.5,
   },
   loadingText: {
-    marginTop: 16,
     fontSize: 16,
     color: Cicero.textSecondary,
+    textAlign: 'center',
+    maxWidth: 280,
   },
   challengeCard: {
-    borderRadius: 18,
+    borderRadius: 24,
     overflow: 'hidden',
     shadowColor: Cicero.primary,
-    shadowOpacity: 0.12,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
-    elevation: 5,
+    shadowOpacity: 0.14,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 16,
+    elevation: 6,
+    marginBottom: 20,
   },
   cardGradient: {
-    padding: 20,
+    padding: 24,
   },
   challengeHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   iconContainer: {
     width: 56,
     height: 56,
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: 'rgba(89, 86, 233, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
+    shadowColor: Cicero.primary,
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 3,
   },
   challengeMeta: {
     flex: 1,
   },
   title: { 
     fontSize: 22, 
-    fontWeight: '700', 
+    fontWeight: '800', 
     color: Cicero.textPrimary,
-    marginBottom: 6,
+    marginBottom: 8,
+    letterSpacing: -0.5,
   },
   xpBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 215, 0, 0.15)',
     paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: 12,
     alignSelf: 'flex-start',
   },
   xpText: {
     marginLeft: 4,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#B8860B',
+    fontSize: 13,
   },
   desc: { 
     color: Cicero.textSecondary,
     fontSize: 16,
     lineHeight: 24,
-    marginBottom: 20,
+    marginBottom: 24,
+    letterSpacing: -0.2,
   },
   timerCard: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
+    borderRadius: 20,
+    overflow: 'hidden',
+    marginBottom: 24,
     shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  timerGradient: {
+    padding: 20,
+    borderRadius: 20,
   },
   timerLabel: {
     fontSize: 14,
     color: Cicero.textSecondary,
-    marginBottom: 8,
+    marginBottom: 10,
+    fontWeight: '500',
   },
   timerText: {
-    fontSize: 32,
+    fontSize: 38,
     fontWeight: '700',
     color: Cicero.textPrimary,
-    marginBottom: 8,
-  },
-  timerWarning: {
-    color: '#FF6B6B',
+    marginBottom: 12,
+    letterSpacing: -0.5,
+    textAlign: 'center',
   },
   timerProgress: {
-    height: 6,
-    backgroundColor: '#F0F0F0',
-    borderRadius: 3,
+    height: 8,
+    backgroundColor: 'rgba(0,0,0,0.05)',
+    borderRadius: 4,
     overflow: 'hidden',
   },
   timerProgressFill: {
     height: '100%',
     backgroundColor: Cicero.primary,
-    borderRadius: 3,
+    borderRadius: 4,
+  },
+  timerStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 16,
+  },
+  recordingIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF3B30',
+    marginRight: 6,
+  },
+  recordingText: {
+    fontSize: 14,
+    color: Cicero.textSecondary,
+    fontWeight: '500',
   },
   tipsContainer: {
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
   },
   tipsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
     color: Cicero.textPrimary,
-    marginBottom: 12,
+    marginBottom: 14,
+    letterSpacing: -0.3,
+  },
+  tipsList: {
+    gap: 12,
   },
   tipItem: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 10,
+  },
+  tipIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: 'rgba(89, 86, 233, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
   },
   tipText: {
-    marginLeft: 8,
-    color: Cicero.textSecondary,
     flex: 1,
+    color: Cicero.textSecondary,
     lineHeight: 20,
+    fontSize: 15,
+    fontWeight: '500',
+    letterSpacing: -0.2,
   },
   buttonContainer: {
-    marginTop: 20,
+    marginTop: 10,
+    marginBottom: 20,
   },
   button: {
-    borderRadius: 14,
-    height: 54,
+    borderRadius: 16,
+    height: 56,
   },
   primaryButton: {
     shadowColor: Cicero.primary,
     shadowOpacity: 0.25,
     shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 10,
+    elevation: 5,
   },
   activeButtons: {
     flexDirection: 'row',
@@ -415,52 +660,87 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   completedContainer: {
-    gap: 16,
-    alignItems: 'center',
+    gap: 20,
   },
-  completedBadge: {
+  completedGradient: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(80, 200, 120, 0.15)',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 16,
-    gap: 10,
+    padding: 20,
+    borderRadius: 20,
+    shadowColor: '#50C878',
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  completedContent: {
+    marginLeft: 16,
   },
   completedText: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '700',
     color: '#50C878',
+    marginBottom: 4,
+    letterSpacing: -0.3,
+  },
+  completedSubtext: {
+    fontSize: 14,
+    color: Cicero.textSecondary,
+    fontWeight: '500',
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 40,
+    padding: 20,
+  },
+  emptyContent: {
+    width: '100%',
+    maxWidth: 400,
+  },
+  emptyGradient: {
+    alignItems: 'center',
+    padding: 30,
+    borderRadius: 24,
+    shadowColor: Cicero.primary,
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    elevation: 4,
   },
   emptyIconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#F8F8F8',
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 8,
+    elevation: 3,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '800',
     color: Cicero.textPrimary,
-    marginBottom: 8,
+    marginBottom: 12,
+    letterSpacing: -0.5,
   },
   emptyText: {
     fontSize: 16,
     color: Cicero.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
-    marginBottom: 24,
+    marginBottom: 30,
+    maxWidth: 300,
+    letterSpacing: -0.2,
   },
   emptyButton: {
     minWidth: 200,
+    borderRadius: 16,
+    height: 56,
   },
 });
