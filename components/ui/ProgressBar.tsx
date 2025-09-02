@@ -11,6 +11,6 @@ export default function ProgressBar({ value = 0 }: { value?: number }) {
 }
 
 const styles = StyleSheet.create({
-  bg: { height: 12, backgroundColor: '#E9ECEF', borderRadius: 8, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: Cicero.primary },
+  bg: { height: 10, backgroundColor: '#E9ECEF', borderRadius: 999, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: Cicero.primary, borderRadius: 999 },
 });

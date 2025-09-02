@@ -1,10 +1,10 @@
+import BrandButton from '@/components/ui/BrandButton';
+import Card from '@/components/ui/Card';
 import { Cicero } from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { Link, router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Card from '@/components/ui/Card';
-import BrandButton from '@/components/ui/BrandButton';
 
 export default function Login() {
   const { login, register } = useAuth();

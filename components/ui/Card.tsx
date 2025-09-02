@@ -8,11 +8,13 @@ export default function Card({ style, ...rest }: ViewProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: 'white',
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 20,
-    shadowColor: '#000',
+    shadowColor: '#0b2545',
     shadowOpacity: 0.06,
-    shadowRadius: 10,
+    shadowRadius: 12,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: '#E6EDF3',
   },
 });

@@ -1,5 +1,5 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
 import { Cicero } from '@/constants/Colors';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
 
