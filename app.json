@@ -12,7 +12,7 @@
       "supportsTablet": true
     },
     "android": {
-  "package": "app.cicero.android",
+      "package": "app.cicero.android",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -40,8 +40,13 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": { "origin": false },
-      "apiUrl": "http://172.28.0.219:4000"
+      "router": {
+        "origin": false
+      },
+      "apiUrl": "http://172.28.0.219:4000",
+      "eas": {
+        "projectId": "0886c170-9a47-4038-aca1-03ed6006af8b"
+      }
     }
   }
 }

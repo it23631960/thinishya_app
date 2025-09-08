@@ -19,9 +19,17 @@ export default function Login() {
   const submit = async () => {
     try {
       setLoading(true);
-      if (mode === 'login') await login(email, password); else await register(email, password, name);
+      console.log('Submitting login/register:', { mode, email, password, name });
+      if (mode === 'login') {
+        await login(email, password);
+        console.log('Login success');
+      } else {
+        await register(email, password, name);
+        console.log('Register success');
+      }
       router.replace('/');
     } catch (e: any) {
+      console.log('Login/Register error:', e);
       Alert.alert('Error', e.message || 'Failed');
     } finally {
       setLoading(false);

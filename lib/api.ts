@@ -2,6 +2,10 @@ import Constants from 'expo-constants';
 export type LoginResponse = { token: string; user: any };
 
 export function resolveApiBaseUrl() {
+  // Force mobile platforms to use computer's IP
+  if (Constants.platform?.ios || Constants.platform?.android) {
+    return 'http://172.28.0.219:4000';
+  }
   // 1) Explicit env wins
   const env = process.env.EXPO_PUBLIC_API_URL;
   if (env) return env;

@@ -4,7 +4,7 @@
   "description": "Reusable JS utilities and components for Expo/React Native (Android/iOS/Web)",
   "license": "MIT",
   "type": "module",
-  "main": "dist/index.cjs",
+  "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "react-native": "dist/index.js",
@@ -18,8 +18,9 @@
   "files": ["dist"],
   "scripts": {
   "build": "tsup src/index.ts --dts --format cjs,esm",
+  "prepare": "npm run build",
   "dev": "tsup src/index.ts --dts --format cjs,esm --watch",
-    "clean": "rimraf dist"
+  "clean": "rimraf dist"
   },
   "peerDependencies": {
     "react": ">=18",

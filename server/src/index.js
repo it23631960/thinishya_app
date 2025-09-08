@@ -166,5 +166,5 @@ wss.on('connection', (ws) => {
 });
 
 httpServer.listen(PORT, () => {
-  console.log(`Cicero server listening on http://localhost:${PORT}`);
+  console.log(`Cicero server listening on http://0.0.0.0:${PORT}`);
 });
