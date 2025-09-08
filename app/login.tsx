@@ -30,10 +30,18 @@ export default function Login() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={['rgba(126, 120, 255, 0.08)', 'rgba(126, 120, 255, 0.02)', 'transparent']}
+        style={styles.backgroundGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+      />
+      
       <View style={styles.headerContainer}>
         <TouchableOpacity 
           style={styles.backButton} 
           onPress={() => router.push("/onboarding")}
+          activeOpacity={0.7}
         >
           <MaterialCommunityIcons name="arrow-left" size={24} color={Cicero.textPrimary} />
         </TouchableOpacity>
@@ -42,12 +50,13 @@ export default function Login() {
       <View style={styles.topContent}>
         <View style={styles.logoContainer}>
           <LinearGradient
-            colors={[Cicero.primary, '#7E78FF']}
+            colors={[Cicero.primary, '#7E78FF', '#9B59B6']}
             style={styles.logoGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <MaterialCommunityIcons name="account-check" size={36} color="white" />
+            <MaterialCommunityIcons name="account-check" size={38} color="white" />
+            <View style={styles.logoPulse} />
           </LinearGradient>
         </View>
         <Text style={styles.title}>{mode === 'login' ? 'Welcome back' : 'Join the learning journey'}</Text>
@@ -56,55 +65,82 @@ export default function Login() {
             ? 'Log in to continue your speaking practice' 
             : 'Create an account to start improving your skills'}
         </Text>
+        <View style={styles.decorativeElements}>
+          <View style={[styles.floatingDot, { top: 20, right: 30 }]} />
+          <View style={[styles.floatingDot, { bottom: 40, left: 20, opacity: 0.3 }]} />
+        </View>
       </View>
 
       <Card style={styles.formCard}>
         <LinearGradient
-          colors={['rgba(89, 86, 233, 0.05)', 'rgba(255, 255, 255, 0.05)']}
+          colors={['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.85)']}
           style={styles.cardGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
         >
+          <View style={styles.formHeader}>
+            <MaterialCommunityIcons 
+              name={mode === 'login' ? 'login-variant' : 'account-plus-outline'} 
+              size={28} 
+              color={Cicero.primary} 
+            />
+            <Text style={styles.formTitle}>
+              {mode === 'login' ? 'Sign In' : 'Create Account'}
+            </Text>
+          </View>
+
           {mode === 'register' && (
+            <View style={styles.inputWrapper}>
+              <View style={styles.inputContainer}>
+                <View style={styles.inputIconBg}>
+                  <MaterialCommunityIcons name="account" size={20} color={Cicero.primary} />
+                </View>
+                <TextInput 
+                  placeholder="Your Full Name" 
+                  value={name} 
+                  onChangeText={setName} 
+                  style={styles.input} 
+                  placeholderTextColor={Cicero.textSecondary} 
+                />
+              </View>
+            </View>
+          )}
+          
+          <View style={styles.inputWrapper}>
             <View style={styles.inputContainer}>
-              <MaterialCommunityIcons name="account" size={22} color={Cicero.textSecondary} style={styles.inputIcon} />
+              <View style={styles.inputIconBg}>
+                <MaterialCommunityIcons name="email-outline" size={20} color={Cicero.primary} />
+              </View>
               <TextInput 
-                placeholder="Your Name" 
-                value={name} 
-                onChangeText={setName} 
+                placeholder="Email Address" 
+                keyboardType="email-address" 
+                value={email} 
+                onChangeText={setEmail} 
+                style={styles.input} 
+                placeholderTextColor={Cicero.textSecondary} 
+                autoCapitalize="none"
+              />
+            </View>
+          </View>
+          
+          <View style={styles.inputWrapper}>
+            <View style={styles.inputContainer}>
+              <View style={styles.inputIconBg}>
+                <MaterialCommunityIcons name="lock-outline" size={20} color={Cicero.primary} />
+              </View>
+              <TextInput 
+                placeholder="Password" 
+                secureTextEntry 
+                value={password} 
+                onChangeText={setPassword} 
                 style={styles.input} 
                 placeholderTextColor={Cicero.textSecondary} 
               />
             </View>
-          )}
-          
-          <View style={styles.inputContainer}>
-            <MaterialCommunityIcons name="email" size={22} color={Cicero.textSecondary} style={styles.inputIcon} />
-            <TextInput 
-              placeholder="Email Address" 
-              keyboardType="email-address" 
-              value={email} 
-              onChangeText={setEmail} 
-              style={styles.input} 
-              placeholderTextColor={Cicero.textSecondary} 
-              autoCapitalize="none"
-            />
-          </View>
-          
-          <View style={styles.inputContainer}>
-            <MaterialCommunityIcons name="lock" size={22} color={Cicero.textSecondary} style={styles.inputIcon} />
-            <TextInput 
-              placeholder="Password" 
-              secureTextEntry 
-              value={password} 
-              onChangeText={setPassword} 
-              style={styles.input} 
-              placeholderTextColor={Cicero.textSecondary} 
-            />
           </View>
           
           <BrandButton 
-            title={loading ? 'Please wait…' : (mode === 'login' ? 'Login' : 'Create Account')} 
+            title={loading ? 'Please wait…' : (mode === 'login' ? 'Sign In' : 'Create Account')} 
             onPress={submit} 
             disabled={loading} 
             icon={<MaterialCommunityIcons name={mode === 'login' ? "login" : "account-plus"} size={20} color="white" />}
@@ -112,7 +148,8 @@ export default function Login() {
           />
           
           {mode === 'login' && (
-            <TouchableOpacity style={styles.forgotPassword}>
+            <TouchableOpacity style={styles.forgotPassword} activeOpacity={0.7}>
+              <MaterialCommunityIcons name="help-circle-outline" size={16} color={Cicero.primary} />
               <Text style={styles.forgotPasswordText}>Forgot your password?</Text>
             </TouchableOpacity>
           )}
@@ -142,128 +179,220 @@ const styles = StyleSheet.create({
   container: { 
     flex: 1, 
     backgroundColor: Cicero.background, 
-    padding: 24, 
+    position: 'relative',
+  },
+  backgroundGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '100%',
+    zIndex: -1,
   },
   headerContainer: {
     marginBottom: 16,
+    padding: 24,
+    paddingBottom: 0,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 8,
+    elevation: 3,
   },
   topContent: {
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 32,
+    paddingHorizontal: 24,
+    position: 'relative',
   },
   logoContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     overflow: 'hidden',
-    marginBottom: 20,
+    marginBottom: 24,
     shadowColor: Cicero.primary,
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 16,
+    elevation: 10,
+    position: 'relative',
   },
   logoGradient: {
     width: '100%',
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  logoPulse: {
+    position: 'absolute',
+    width: '120%',
+    height: '120%',
+    borderRadius: 54,
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
+  },
+  decorativeElements: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+  },
+  floatingDot: {
+    position: 'absolute',
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Cicero.primary,
+    opacity: 0.6,
   },
   title: { 
-    fontSize: 28, 
-    fontWeight: '700', 
+    fontSize: 30, 
+    fontWeight: '800', 
     color: Cicero.textPrimary, 
     textAlign: 'center',
     marginBottom: 12,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 17,
     color: Cicero.textSecondary,
     textAlign: 'center',
     paddingHorizontal: 20,
-    lineHeight: 22,
+    lineHeight: 24,
+    fontWeight: '500',
   },
   formCard: {
-    borderRadius: 18,
+    borderRadius: 24,
     overflow: 'hidden',
+    marginHorizontal: 24,
     shadowColor: Cicero.primary,
-    shadowOpacity: 0.12,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
-    elevation: 5,
+    shadowOpacity: 0.15,
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 20,
+    elevation: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.8)',
   },
   cardGradient: {
-    padding: 20,
-    gap: 16,
+    padding: 28,
+    gap: 20,
+  },
+  formHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+    gap: 12,
+  },
+  formTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Cicero.textPrimary,
+    letterSpacing: -0.3,
+  },
+  inputWrapper: {
+    marginBottom: 4,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#fff',
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#F0F4F8',
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  inputIconBg: {
+    width: 44,
+    height: 44,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E9ECEF',
-    paddingHorizontal: 12,
+    backgroundColor: 'rgba(89, 86, 233, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
   },
   inputIcon: {
     marginRight: 8,
   },
   input: { 
     flex: 1,
-    padding: 14,
+    padding: 16,
+    fontSize: 16,
+    color: Cicero.textPrimary,
+    fontWeight: '500',
   },
   submitButton: {
-    height: 54,
-    borderRadius: 14,
-    marginTop: 8,
+    height: 58,
+    borderRadius: 18,
+    marginTop: 12,
     shadowColor: Cicero.primary,
-    shadowOpacity: 0.25,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
-    elevation: 4,
+    shadowOpacity: 0.3,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 12,
+    elevation: 6,
   },
   forgotPassword: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 16,
+    justifyContent: 'center',
+    marginTop: 20,
+    gap: 6,
   },
   forgotPasswordText: {
     color: Cicero.primary,
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '600',
   },
   switchModeContainer: { 
     flexDirection: 'row', 
     justifyContent: 'center', 
-    marginTop: 24,
-    marginBottom: 16,
+    marginTop: 32,
+    marginBottom: 20,
+    paddingHorizontal: 24,
   },
   switchModeText: { 
     color: Cicero.textSecondary,
-    fontSize: 15,
+    fontSize: 16,
+    fontWeight: '500',
   },
   switchModeButton: {
     color: Cicero.primary, 
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 16,
   },
   demoNotice: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 16,
-    opacity: 0.7,
+    marginTop: 20,
+    marginBottom: 24,
+    paddingHorizontal: 24,
+    opacity: 0.8,
+    backgroundColor: 'rgba(126, 120, 255, 0.08)',
+    marginHorizontal: 24,
+    padding: 16,
+    borderRadius: 16,
   },
   demoText: {
     color: Cicero.textSecondary,
-    marginLeft: 6,
-    fontSize: 13,
+    marginLeft: 8,
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

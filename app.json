@@ -12,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+  "package": "app.cicero.android",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"

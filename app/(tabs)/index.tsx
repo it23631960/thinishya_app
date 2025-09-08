@@ -3,20 +3,21 @@ import BrandButton from '@/components/ui/BrandButton';
 import Card from '@/components/ui/Card';
 import { Cicero } from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
+import { BrandButton as PkgBrandButton } from '@cicero/expo-cicero-utils';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import {
-  Animated,
-  Easing,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
+    Animated,
+    Easing,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
 } from 'react-native';
 
 export default function HomeScreen() {
@@ -227,6 +228,7 @@ export default function HomeScreen() {
         </Animated.View>
 
         <View style={styles.actionButtons}>
+          <PkgBrandButton title="From local package" variant="ghost" />
           <Link href={"/challenge" as any} asChild>
             <Animated.View style={{
               transform: [{ scale: pulseAnim }],
